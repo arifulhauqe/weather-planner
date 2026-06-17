@@ -5,15 +5,38 @@ export default function Home() {
   const [city, setCity] = useState("");
   const [weather, setWeather] = useState<any>(null);
 
+  // Helper function to suggest outfits
+  const getOutfit = () => {
+    if (!weather) return "";
+
+    let advice = "";
+
+    // 1. Check Temperature (Celsius)
+    if (weather.temp >= 25) {
+      advice = "It's hot! Wear a T-shirt, shorts, and sunglasses. ☀️👕";
+    } else if (weather.temp >= 15) {
+      advice = "It's a bit chilly. A light jacket or sweater would be perfect. 🧥";
+    } else {
+      advice = "It's cold! Grab a heavy coat, scarf, and gloves. ❄️🧤";
+    }
+
+    // 2. Check for Rain/Drizzle
+    if (weather.condition === "Rain" || weather.condition === "Drizzle") {
+      advice += " And don't forget an umbrella! ☂️";
+    }
+
+    return advice;
+  };
+
   const handleSearch = async () => {
     if (!city.trim()) return;
 
     const API_KEY = process.env.NEXT_PUBLIC_OPENWEATHER_API_KEY; 
-    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=imperial&appid=${API_KEY}`;
+    // Changed to metric for Celsius
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`;
 
     try {
       const response = await fetch(url);
-      console.log(response);
       const data = await response.json();
 
       if (response.ok) {
@@ -52,12 +75,15 @@ export default function Home() {
         </button>
       </div>
 
-      {/* This is where our weather results will go later */}
       <div className="mt-8 text-blue-800 italic text-center">
         {weather ? (
-          <div className="not-italic">
-            <p className="text-2xl font-bold">It's {weather.temp}°F and {weather.condition} in {city}!</p>
-            <p className="mt-2 text-lg">You should wear: A light t-shirt and shorts. 👕🩳 </p>
+          <div className="not-italic bg-white/50 p-6 rounded-lg backdrop-blur-sm">
+            <p className="text-2xl font-bold">It's {weather.temp}°C and {weather.condition} in {city}!</p>
+            
+            <div className="mt-4 p-4 bg-blue-600 text-white rounded-lg shadow-md">
+              <p className="text-lg font-semibold">Today's Outfit:</p>
+              <p className="mt-1">{getOutfit()}</p>
+            </div>
           </div>
         ) : (
           "Weather results will appear here..."
